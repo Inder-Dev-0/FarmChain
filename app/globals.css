@@ -102,7 +102,8 @@
 }
 
 .visual-card:hover {
-  @apply border-farmchain-green shadow-2xl;
+  border-color: var(--farmchain-green);
+  @apply shadow-2xl;
   transform: translateY(-5px);
 }
 
