@@ -23,7 +23,9 @@ import {
   Star,
   CheckCircle,
   Clock,
-  AlertCircle
+  AlertCircle,
+  PhoneCall,
+  MessageCircle
 } from 'lucide-react'
 
 export default function FarmerDashboard() {
@@ -71,12 +73,11 @@ export default function FarmerDashboard() {
   const handleVoiceCommand = async () => {
     setVoiceActive(true)
     
-    // Mock voice recognition - in real app would use Web Speech API
     setTimeout(async () => {
       const mockCommands = [
-        'check my balance',
-        'show my orders',
-        'what is wheat price today'
+        'मेरा बैलेंस देखो',
+        'गेहूं का भाव क्या है',
+        'मेरे ऑर्डर दिखाओ'
       ]
       const randomCommand = mockCommands[Math.floor(Math.random() * mockCommands.length)]
       
@@ -92,10 +93,11 @@ export default function FarmerDashboard() {
         // Mock text-to-speech
         if ('speechSynthesis' in window) {
           const utterance = new SpeechSynthesisUtterance(data.response)
+          utterance.lang = 'hi-IN'
           speechSynthesis.speak(utterance)
         }
         
-        alert(`Voice Command: "${randomCommand}"\nResponse: ${data.response}`)
+        alert(`🎤 आपने कहा: "${randomCommand}"\n📢 जवाब: ${data.response}`)
       } catch (error) {
         console.error('Voice command error:', error)
       } finally {
@@ -115,12 +117,21 @@ export default function FarmerDashboard() {
     }
   }
 
+  const getStatusIcon = (status) => {
+    switch (status) {
+      case 'Completed': return <CheckCircle className="h-5 w-5 text-green-600" />
+      case 'Pending Grading': return <Clock className="h-5 w-5 text-yellow-600" />
+      case 'Awaiting Payment': return <AlertCircle className="h-5 w-5 text-blue-600" />
+      default: return <Package className="h-5 w-5 text-gray-600" />
+    }
+  }
+
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Completed': return 'bg-green-100 text-green-800'
-      case 'Pending Grading': return 'bg-yellow-100 text-yellow-800'
-      case 'Awaiting Payment': return 'bg-blue-100 text-blue-800'
-      default: return 'bg-gray-100 text-gray-800'
+      case 'Completed': return 'bg-green-100 text-green-800 border-green-200'
+      case 'Pending Grading': return 'bg-yellow-100 text-yellow-800 border-yellow-200'
+      case 'Awaiting Payment': return 'bg-blue-100 text-blue-800 border-blue-200'
+      default: return 'bg-gray-100 text-gray-800 border-gray-200'
     }
   }
 
@@ -132,52 +143,79 @@ export default function FarmerDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-fresh-white flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center">
         <div className="text-center">
-          <Sprout className="h-12 w-12 text-farmchain-green mx-auto mb-4 animate-pulse" />
-          <p className="text-farmchain-green font-medium">Loading your dashboard...</p>
+          <div className="relative w-24 h-24 mx-auto mb-6">
+            <div className="absolute inset-0 bg-gradient-to-r from-green-400 to-blue-500 rounded-full animate-spin"></div>
+            <div className="absolute inset-2 bg-white rounded-full flex items-center justify-center">
+              <Sprout className="h-8 w-8 text-green-600" />
+            </div>
+          </div>
+          <p className="text-xl font-semibold text-gray-700">आपका डैशबोर्ड लोड हो रहा है...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-fresh-white">
-      {/* Mobile Header */}
-      <div className="bg-farmchain-green text-white p-4 sticky top-0 z-40">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50">
+      {/* Header with Voice Control */}
+      <div className="bg-gradient-to-r from-green-600 to-blue-600 text-white p-4 sticky top-0 z-40 shadow-lg">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <Sprout className="h-8 w-8" />
-            <span className="text-xl font-bold">FarmChain</span>
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
+              <Sprout className="h-8 w-8 text-white" />
+            </div>
+            <div>
+              <div className="text-xl font-bold">FarmChain</div>
+              <div className="text-xs opacity-80">किसान डैशबोर्ड</div>
+            </div>
           </div>
+          
           <Button
             variant="ghost"
-            size="sm"
+            size="lg"
             onClick={handleVoiceCommand}
             disabled={voiceActive}
-            className="text-white hover:bg-white/20"
+            className={`relative p-4 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full ${voiceActive ? 'animate-pulse scale-110' : ''}`}
           >
-            <Mic className={`h-6 w-6 ${voiceActive ? 'animate-pulse text-harvest-yellow' : ''}`} />
+            <Mic className={`h-8 w-8 text-white ${voiceActive ? 'animate-bounce' : ''}`} />
+            {voiceActive && (
+              <div className="absolute inset-0 bg-yellow-400 rounded-full animate-ping opacity-75"></div>
+            )}
           </Button>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="p-4 space-y-4 pb-20">
-        {/* Profile Card */}
+      <div className="p-4 space-y-6 pb-24">
+        {/* Profile Card - Visual Heavy */}
         {profile && (
-          <Card className="bg-white border-0 shadow-lg">
-            <CardContent className="p-4">
+          <Card className="relative overflow-hidden bg-gradient-to-r from-white to-green-50 border-0 shadow-xl">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-green-200 to-transparent rounded-bl-full opacity-50"></div>
+            <CardContent className="p-6">
               <div className="flex items-center space-x-4">
-                <div className="w-16 h-16 bg-farmchain-green rounded-full flex items-center justify-center">
-                  <User className="h-8 w-8 text-white" />
+                <div className="relative">
+                  <div className="w-20 h-20 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg">
+                    <User className="h-10 w-10 text-white" />
+                  </div>
+                  <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center">
+                    <Star className="h-3 w-3 text-white" />
+                  </div>
                 </div>
                 <div className="flex-1">
-                  <h2 className="text-xl font-bold text-soil-brown">{profile.name}</h2>
-                  <p className="text-gray-600">{profile.location}</p>
-                  <div className="flex items-center mt-2">
-                    <Wallet className="h-4 w-4 text-farmchain-green mr-2" />
-                    <span className="text-lg font-semibold text-farmchain-green">{profile.balance}</span>
+                  <h2 className="text-2xl font-bold text-gray-800">{profile.name}</h2>
+                  <p className="text-gray-600 flex items-center mt-1">
+                    📍 {profile.location}
+                  </p>
+                  <div className="flex items-center mt-3 space-x-4">
+                    <div className="flex items-center bg-green-100 px-4 py-2 rounded-full">
+                      <Wallet className="h-5 w-5 text-green-600 mr-2" />
+                      <span className="text-xl font-bold text-green-700">{profile.balance}</span>
+                    </div>
+                    <Badge className="bg-yellow-100 text-yellow-800 px-3 py-1">
+                      Premium Member
+                    </Badge>
                   </div>
                 </div>
               </div>
@@ -185,49 +223,69 @@ export default function FarmerDashboard() {
           </Card>
         )}
 
-        {/* Next Action Card */}
+        {/* What to Do Next - Action Card */}
         {nextAction && (
-          <Card className="bg-harvest-yellow/10 border-harvest-yellow/20">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg text-soil-brown flex items-center">
-                <Bot className="h-5 w-5 mr-2" />
-                What to Do Next?
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-soil-brown mb-3">{nextAction.action}</p>
-              <p className="text-sm text-gray-600 mb-4">{nextAction.description}</p>
-              <Button 
-                size="sm" 
-                className="bg-harvest-yellow text-soil-brown hover:bg-harvest-yellow/90"
-                onClick={() => alert('Feature demo: This would schedule a grading appointment')}
-              >
-                {nextAction.buttonText}
-                <ArrowRight className="h-4 w-4 ml-2" />
-              </Button>
+          <Card className="relative overflow-hidden bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-200 shadow-lg">
+            <div className="absolute top-0 right-0 text-6xl opacity-20">🚀</div>
+            <CardContent className="p-6">
+              <div className="flex items-start space-x-4">
+                <div className="p-3 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl shadow-lg">
+                  <Bot className="h-8 w-8 text-white" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-gray-800 mb-2">
+                    🎯 अगला काम
+                  </h3>
+                  <p className="text-gray-700 text-lg mb-2">{nextAction.action}</p>
+                  <p className="text-gray-600 text-sm mb-4">{nextAction.description}</p>
+                  <Button 
+                    className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white shadow-lg"
+                    onClick={() => alert('✅ यह फीचर आपको grading schedule करने में मदद करेगा!')}
+                  >
+                    {nextAction.buttonText}
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Button>
+                </div>
+              </div>
             </CardContent>
           </Card>
         )}
 
-        {/* Market Price Card */}
-        <Card className="bg-white border-0 shadow-lg">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg text-soil-brown">Market Prices Today</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
+        {/* Market Prices - Visual Price Cards */}
+        <Card className="bg-white border-0 shadow-xl">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-2xl font-bold text-gray-800 flex items-center">
+                📊 आज के भाव
+              </h3>
+              <Badge className="bg-blue-100 text-blue-800 px-4 py-2">Live</Badge>
+            </div>
+            
+            <div className="grid gap-4">
               {Object.entries(prices).map(([crop, data]) => (
-                <div key={crop} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                  <div>
-                    <p className="font-semibold text-soil-brown capitalize">{crop}</p>
-                    <p className="text-2xl font-bold text-farmchain-green">₹{data.current}</p>
-                  </div>
-                  <div className="text-right">
-                    <div className={`flex items-center ${data.trend === 'up' ? 'text-green-600' : 'text-red-600'}`}>
-                      {data.trend === 'up' ? <TrendingUp className="h-4 w-4 mr-1" /> : <TrendingDown className="h-4 w-4 mr-1" />}
-                      <span className="font-semibold">{data.change}</span>
+                <div key={crop} className="relative overflow-hidden rounded-xl bg-gradient-to-r from-gray-50 to-white border border-gray-200 p-4 hover:shadow-lg transition-all duration-300">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-4">
+                      <div className="text-4xl">
+                        {crop === 'wheat' ? '🌾' : crop === 'rice' ? '🍚' : '🌽'}
+                      </div>
+                      <div>
+                        <p className="font-bold text-lg text-gray-800 capitalize">{crop === 'wheat' ? 'गेहूं' : crop === 'rice' ? 'चावल' : 'मक्का'}</p>
+                        <p className="text-3xl font-bold text-green-600">₹{data.current}</p>
+                        <p className="text-xs text-gray-500">प्रति क्विंटल</p>
+                      </div>
                     </div>
-                    <p className="text-xs text-gray-500">per quintal</p>
+                    
+                    <div className="text-right">
+                      <div className={`flex items-center px-3 py-1 rounded-full ${data.trend === 'up' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                        {data.trend === 'up' ? 
+                          <TrendingUp className="h-4 w-4 mr-1" /> : 
+                          <TrendingDown className="h-4 w-4 mr-1" />
+                        }
+                        <span className="font-bold text-lg">{data.change}</span>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-1">कल से</p>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -235,162 +293,283 @@ export default function FarmerDashboard() {
           </CardContent>
         </Card>
 
-        {/* AI Bargaining Assistant */}
-        <Card className="bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg text-soil-brown flex items-center">
-              <Bot className="h-5 w-5 mr-2 text-purple-600" />
-              AI Bargaining Assistant
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-gray-600 mb-4">
-              Get AI-powered price analysis and negotiation help for better deals.
+        {/* AI Bargaining Assistant - Premium Feature */}
+        <Card className="relative overflow-hidden bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-200 shadow-xl">
+          <div className="absolute top-0 right-0 text-8xl opacity-10">🤖</div>
+          <CardContent className="p-6">
+            <div className="flex items-center space-x-4 mb-4">
+              <div className="p-4 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl shadow-lg">
+                <Bot className="h-8 w-8 text-white" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-gray-800">🧠 AI मदद</h3>
+                <p className="text-gray-600">सबसे अच्छे दाम पाएं</p>
+              </div>
+            </div>
+            
+            <p className="text-gray-700 mb-6">
+              AI आपको बेस्ट प्राइस दिलाने और बारगेनिंग में मदद करेगा। 95% सफलता दर!
             </p>
+            
             <Button 
               onClick={handleAIAssistant}
-              className="w-full bg-purple-600 hover:bg-purple-700"
+              className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white text-lg py-4 shadow-lg"
             >
-              Check Current Offers
-              <ArrowRight className="h-4 w-4 ml-2" />
+              <Bot className="mr-3 h-6 w-6" />
+              🎯 बेस्ट ऑफर चेक करें
             </Button>
           </CardContent>
         </Card>
 
-        {/* Active Orders Card */}
-        <Card className="bg-white border-0 shadow-lg">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-lg text-soil-brown flex items-center">
-              <Package className="h-5 w-5 mr-2" />
-              Active Orders ({orders.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+        {/* Active Orders - Visual Status Cards */}
+        <Card className="bg-white border-0 shadow-xl">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-2xl font-bold text-gray-800 flex items-center">
+                📦 मेरे ऑर्डर ({orders.length})
+              </h3>
+              <Button 
+                size="sm" 
+                className="bg-green-600 hover:bg-green-700"
+                onClick={() => alert('🆕 नया ऑर्डर बनाने का फीचर जल्दी आ रहा है!')}
+              >
+                + नया ऑर्डर
+              </Button>
+            </div>
+            
             {orders.length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {orders.map((order) => (
-                  <div key={order.id} className="p-3 border border-gray-200 rounded-lg">
-                    <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <p className="font-semibold text-soil-brown">{order.crop}</p>
-                        <p className="text-sm text-gray-600">{order.quantity}</p>
+                  <Card key={order.id} className="relative overflow-hidden border border-gray-200 hover:shadow-lg transition-all duration-300">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center space-x-3">
+                          <div className="text-3xl">
+                            {order.crop === 'Wheat' ? '🌾' : order.crop === 'Rice' ? '🍚' : '🌽'}
+                          </div>
+                          <div>
+                            <p className="font-bold text-lg text-gray-800">{order.crop}</p>
+                            <p className="text-gray-600">{order.quantity}</p>
+                          </div>
+                        </div>
+                        
+                        <Badge className={`${getStatusColor(order.status)} border px-3 py-1 flex items-center space-x-1`}>
+                          {getStatusIcon(order.status)}
+                          <span>{order.status === 'Completed' ? '✅ पूरा' : 
+                                order.status === 'Pending Grading' ? '⏳ ग्रेडिंग पेंडिंग' : 
+                                '💰 पेमेंट इंतज़ार'}</span>
+                        </Badge>
                       </div>
-                      <Badge className={getStatusColor(order.status)}>
-                        {order.status}
-                      </Badge>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-lg font-bold text-farmchain-green">{order.price}</span>
-                      <Button 
-                        size="sm" 
-                        variant="outline"
-                        onClick={() => alert(`Order details: ${order.crop} - ${order.status}`)}
-                      >
-                        View Details
-                      </Button>
-                    </div>
-                  </div>
+                      
+                      <div className="flex justify-between items-center">
+                        <span className="text-2xl font-bold text-green-600">{order.price}</span>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          className="flex items-center space-x-2"
+                          onClick={() => alert(`📋 ऑर्डर डिटेल्स: ${order.crop} - ${order.status}`)}
+                        >
+                          <span>देखें</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8">
-                <Package className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-600">No active orders</p>
-                <Button className="mt-4" onClick={() => alert('Feature demo: Create new order')}>
-                  Create New Order
+              <div className="text-center py-12">
+                <div className="text-6xl mb-4">📦</div>
+                <p className="text-gray-600 text-lg mb-6">अभी तक कोई ऑर्डर नहीं है</p>
+                <Button 
+                  className="bg-green-600 hover:bg-green-700 text-lg px-8 py-3"
+                  onClick={() => alert('🚀 पहला ऑर्डर बनाएं!')}
+                >
+                  पहला ऑर्डर बनाएं
                 </Button>
               </div>
             )}
           </CardContent>
         </Card>
 
-        {/* Voice Commands Help */}
-        <Card className="bg-blue-50 border-blue-200">
-          <CardContent className="p-4">
-            <div className="flex items-center mb-2">
-              <Volume2 className="h-5 w-5 text-blue-600 mr-2" />
-              <p className="font-semibold text-blue-800">Voice Commands</p>
+        {/* Voice Commands Help - Visual Guide */}
+        <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200 shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center space-x-3 mb-4">
+              <div className="p-3 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl">
+                <Mic className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-gray-800">🎤 Voice Commands</h3>
+                <p className="text-gray-600">बोलकर इस्तेमाल करें</p>
+              </div>
             </div>
-            <p className="text-sm text-blue-700">
-              Tap the microphone and try: "Check my balance", "Show my orders", or "What is wheat price today"
-            </p>
+            
+            <div className="grid grid-cols-1 gap-3">
+              <div className="flex items-center space-x-3 bg-white/60 p-3 rounded-lg">
+                <span className="text-2xl">💰</span>
+                <span className="text-gray-700">"मेरा बैलेंस देखो"</span>
+              </div>
+              <div className="flex items-center space-x-3 bg-white/60 p-3 rounded-lg">
+                <span className="text-2xl">📊</span>
+                <span className="text-gray-700">"गेहूं का भाव क्या है"</span>
+              </div>
+              <div className="flex items-center space-x-3 bg-white/60 p-3 rounded-lg">
+                <span className="text-2xl">📦</span>
+                <span className="text-gray-700">"मेरे ऑर्डर दिखाओ"</span>
+              </div>
+            </div>
           </CardContent>
         </Card>
-      </div>
 
-      {/* Bottom Navigation */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4">
-        <div className="flex justify-around">
-          <Button variant="ghost" size="sm" className="flex-1 flex flex-col items-center">
-            <Home className="h-5 w-5 mb-1 text-farmchain-green" />
-            <span className="text-xs text-farmchain-green">Home</span>
+        {/* Quick Actions */}
+        <div className="grid grid-cols-2 gap-4">
+          <Button 
+            className="h-20 bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white shadow-lg flex flex-col items-center space-y-2"
+            onClick={() => alert('📞 सपोर्ट टीम से बात करें!')}
+          >
+            <PhoneCall className="h-6 w-6" />
+            <span>सपोर्ट कॉल</span>
           </Button>
-          <Button variant="ghost" size="sm" className="flex-1 flex flex-col items-center" onClick={() => alert('Feature demo: Orders page')}>
-            <Package className="h-5 w-5 mb-1 text-gray-600" />
-            <span className="text-xs text-gray-600">Orders</span>
-          </Button>
-          <Button variant="ghost" size="sm" className="flex-1 flex flex-col items-center" onClick={() => alert('Feature demo: Settings page')}>
-            <Settings className="h-5 w-5 mb-1 text-gray-600" />
-            <span className="text-xs text-gray-600">Settings</span>
-          </Button>
-          <Button variant="ghost" size="sm" className="flex-1 flex flex-col items-center" onClick={handleLogout}>
-            <LogOut className="h-5 w-5 mb-1 text-gray-600" />
-            <span className="text-xs text-gray-600">Logout</span>
+          
+          <Button 
+            className="h-20 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-lg flex flex-col items-center space-y-2"
+            onClick={() => alert('💬 WhatsApp पर मदद मिलेगी!')}
+          >
+            <MessageCircle className="h-6 w-6" />
+            <span>WhatsApp मदद</span>
           </Button>
         </div>
       </div>
 
-      {/* AI Assistant Modal */}
+      {/* Bottom Navigation - Visual Icons */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-gray-200 p-4 shadow-lg">
+        <div className="flex justify-around items-center">
+          <Button variant="ghost" className="flex flex-col items-center space-y-1 text-green-600">
+            <div className="p-2 bg-green-100 rounded-lg">
+              <Home className="h-6 w-6" />
+            </div>
+            <span className="text-xs font-medium">Home</span>
+          </Button>
+          
+          <Button 
+            variant="ghost" 
+            className="flex flex-col items-center space-y-1 text-gray-600"
+            onClick={() => alert('📦 ऑर्डर पेज जल्दी आएगा!')}
+          >
+            <div className="p-2 bg-gray-100 rounded-lg">
+              <Package className="h-6 w-6" />
+            </div>
+            <span className="text-xs">Orders</span>
+          </Button>
+          
+          <Button 
+            variant="ghost" 
+            className="flex flex-col items-center space-y-1 text-gray-600"
+            onClick={() => alert('⚙️ सेटिंग्स पेज जल्दी आएगा!')}
+          >
+            <div className="p-2 bg-gray-100 rounded-lg">
+              <Settings className="h-6 w-6" />
+            </div>
+            <span className="text-xs">Settings</span>
+          </Button>
+          
+          <Button 
+            variant="ghost" 
+            className="flex flex-col items-center space-y-1 text-red-600"
+            onClick={handleLogout}
+          >
+            <div className="p-2 bg-red-100 rounded-lg">
+              <LogOut className="h-6 w-6" />
+            </div>
+            <span className="text-xs">Logout</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* AI Assistant Modal - Enhanced Visual */}
       {showAIAssistant && aiResponse && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <Card className="w-full max-w-md">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Bot className="h-5 w-5 mr-2 text-purple-600" />
-                AI Price Analysis
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-sm font-medium">FarmChain Price</span>
-                    <span className="text-xl font-bold text-farmchain-green">₹{aiResponse.farmchainPrice}</span>
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+          <Card className="w-full max-w-md bg-white shadow-2xl">
+            <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-6 text-white">
+              <div className="flex items-center space-x-3">
+                <div className="p-3 bg-white/20 rounded-xl">
+                  <Bot className="h-8 w-8 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold">🧠 AI Price Analysis</h3>
+                  <p className="opacity-90">सबसे अच्छा deal मिला!</p>
+                </div>
+              </div>
+            </div>
+            
+            <CardContent className="p-6">
+              <div className="space-y-6">
+                {/* Price Comparison Visual */}
+                <div className="bg-gradient-to-r from-green-50 to-blue-50 p-6 rounded-xl border-2 border-green-200">
+                  <div className="grid grid-cols-2 gap-4 text-center">
+                    <div className="bg-green-100 p-4 rounded-lg">
+                      <div className="text-sm text-green-600 mb-1">🚀 FarmChain Price</div>
+                      <div className="text-3xl font-bold text-green-700">₹{aiResponse.farmchainPrice}</div>
+                    </div>
+                    <div className="bg-gray-100 p-4 rounded-lg">
+                      <div className="text-sm text-gray-600 mb-1">📍 Local Mandi</div>
+                      <div className="text-3xl font-bold text-gray-700">₹{aiResponse.localMandiPrice}</div>
+                    </div>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm font-medium">Local Mandi Average</span>
-                    <span className="text-xl font-bold text-gray-600">₹{aiResponse.localMandiPrice}</span>
+                  
+                  <div className="text-center mt-4">
+                    <div className="text-2xl font-bold text-green-600">
+                      ₹{aiResponse.farmchainPrice - aiResponse.localMandiPrice} ज्यादा! 🎉
+                    </div>
+                    <div className="text-sm text-gray-600">
+                      {Math.round(((aiResponse.farmchainPrice - aiResponse.localMandiPrice) / aiResponse.localMandiPrice) * 100)}% बेहतर returns
+                    </div>
                   </div>
                 </div>
                 
-                <Alert>
-                  <Bot className="h-4 w-4" />
-                  <AlertDescription>
-                    {aiResponse.recommendation}
-                  </AlertDescription>
-                </Alert>
-                
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Confidence Level</span>
-                  <Badge className="bg-green-100 text-green-800">{aiResponse.confidence}%</Badge>
+                {/* AI Recommendation */}
+                <div className="bg-yellow-50 border-2 border-yellow-200 p-4 rounded-xl">
+                  <div className="flex items-start space-x-3">
+                    <div className="text-2xl">🤖</div>
+                    <div>
+                      <p className="font-semibold text-gray-800 mb-2">AI की सलाह:</p>
+                      <p className="text-gray-700">{aiResponse.recommendation}</p>
+                    </div>
+                  </div>
                 </div>
                 
-                <div className="flex space-x-2">
+                {/* Confidence Level */}
+                <div className="flex items-center justify-between bg-blue-50 p-4 rounded-lg">
+                  <span className="text-gray-700">Confidence Level</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-20 h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div 
+                        className="h-full bg-green-500 rounded-full"
+                        style={{width: `${aiResponse.confidence}%`}}
+                      ></div>
+                    </div>
+                    <Badge className="bg-green-100 text-green-800">{aiResponse.confidence}%</Badge>
+                  </div>
+                </div>
+                
+                {/* Action Buttons */}
+                <div className="grid grid-cols-2 gap-3">
                   <Button 
-                    className="flex-1 bg-farmchain-green"
+                    className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white py-4"
                     onClick={() => {
-                      alert('Feature demo: Order accepted!')
+                      alert('🎉 ऑफर accept हो गया! आपको जल्दी पेमेंट मिलेगा।')
                       setShowAIAssistant(false)
                     }}
                   >
-                    Accept Offer
+                    ✅ ऑफर Accept करें
                   </Button>
                   <Button 
                     variant="outline" 
-                    className="flex-1"
-                    onClick={() => alert('Feature demo: Negotiation started')}
+                    className="py-4 border-2"
+                    onClick={() => alert('🤝 Negotiation शुरू हो गई!')}
                   >
-                    Negotiate
+                    🤝 Negotiate करें
                   </Button>
                 </div>
                 
@@ -399,7 +578,7 @@ export default function FarmerDashboard() {
                   className="w-full"
                   onClick={() => setShowAIAssistant(false)}
                 >
-                  Close
+                  बंद करें
                 </Button>
               </div>
             </CardContent>
