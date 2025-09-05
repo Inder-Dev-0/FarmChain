@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Input } from '@/components/ui/input'
 import { 
   Sprout,
   BarChart3,
@@ -15,15 +15,21 @@ import {
   DollarSign,
   ShoppingCart,
   MapPin,
-  Calendar,
-  FileText,
   Settings,
   LogOut,
   Plus,
   Search,
-  Filter
+  Filter,
+  Star,
+  CheckCircle,
+  Clock,
+  Truck,
+  Award,
+  Target,
+  Activity,
+  PieChart,
+  LineChart
 } from 'lucide-react'
-import { Input } from '@/components/ui/input'
 
 export default function BuyerDashboard() {
   const router = useRouter()
