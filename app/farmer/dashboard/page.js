@@ -3,9 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { 
   Sprout, 
   Mic, 
@@ -14,13 +13,17 @@ import {
   TrendingDown, 
   Package, 
   Bot,
-  Phone,
   Wallet,
   ArrowRight,
-  Volume2,
   Home,
   Settings,
-  LogOut
+  LogOut,
+  Camera,
+  Play,
+  Star,
+  CheckCircle,
+  Clock,
+  AlertCircle
 } from 'lucide-react'
 
 export default function FarmerDashboard() {
