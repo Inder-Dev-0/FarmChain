@@ -1,104 +1,167 @@
-import { MongoClient } from 'mongodb'
-import { v4 as uuidv4 } from 'uuid'
 import { NextResponse } from 'next/server'
 
-// MongoDB connection
-let client
-let db
+// Mock data
+const mockUsers = {
+  farmers: [
+    { id: '1', name: 'Rajesh Kumar', location: 'Punjab', mobile: '9876543210', crops: ['wheat', 'rice'] },
+    { id: '2', name: 'Sunita Devi', location: 'Bihar', mobile: '9876543211', crops: ['rice', 'maize'] }
+  ],
+  buyers: [
+    { id: '1', name: 'AgriCorp Ltd', email: 'contact@agricorp.com', type: 'rice, wheat' },
+    { id: '2', name: 'FoodTech Inc', email: 'procurement@foodtech.com', type: 'organic vegetables' }
+  ]
+}
 
-async function connectToMongo() {
-  if (!client) {
-    client = new MongoClient(process.env.MONGO_URL)
-    await client.connect()
-    db = client.db(process.env.DB_NAME)
-  }
-  return db
+const mockOrders = [
+  { id: '1', farmerId: '1', crop: 'Wheat', quantity: '500kg', status: 'Pending Grading', price: '₹25,000' },
+  { id: '2', farmerId: '1', crop: 'Rice', quantity: '300kg', status: 'Awaiting Payment', price: '₹18,000' },
+  { id: '3', farmerId: '2', crop: 'Maize', quantity: '200kg', status: 'Completed', price: '₹12,000' }
+]
+
+const mockPrices = {
+  wheat: { current: 2050, trend: 'up', change: '+5%' },
+  rice: { current: 3200, trend: 'down', change: '-2%' },
+  maize: { current: 1800, trend: 'up', change: '+8%' }
 }
 
 // Helper function to handle CORS
-function handleCORS(response) {
-  response.headers.set('Access-Control-Allow-Origin', process.env.CORS_ORIGINS || '*')
-  response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-  response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-  response.headers.set('Access-Control-Allow-Credentials', 'true')
-  return response
+function handleCORS(request) {
+  const origin = request.headers.get('origin')
+  const headers = {
+    'Access-Control-Allow-Origin': origin || '*',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  }
+  return headers
 }
 
-// OPTIONS handler for CORS
-export async function OPTIONS() {
-  return handleCORS(new NextResponse(null, { status: 200 }))
-}
-
-// Route handler function
-async function handleRoute(request, { params }) {
-  const { path = [] } = params
-  const route = `/${path.join('/')}`
-  const method = request.method
+export async function GET(request, { params }) {
+  const headers = handleCORS(request)
+  const path = params.path?.join('/') || ''
 
   try {
-    const db = await connectToMongo()
-
-    // Root endpoint - GET /api/root (since /api/ is not accessible with catch-all)
-    if (route === '/root' && method === 'GET') {
-      return handleCORS(NextResponse.json({ message: "Hello World" }))
-    }
-    // Root endpoint - GET /api/root (since /api/ is not accessible with catch-all)
-    if (route === '/' && method === 'GET') {
-      return handleCORS(NextResponse.json({ message: "Hello World" }))
+    if (path === 'health') {
+      return NextResponse.json({ status: 'ok' }, { headers })
     }
 
-    // Status endpoints - POST /api/status
-    if (route === '/status' && method === 'POST') {
-      const body = await request.json()
-      
-      if (!body.client_name) {
-        return handleCORS(NextResponse.json(
-          { error: "client_name is required" }, 
-          { status: 400 }
-        ))
-      }
-
-      const statusObj = {
-        id: uuidv4(),
-        client_name: body.client_name,
-        timestamp: new Date()
-      }
-
-      await db.collection('status_checks').insertOne(statusObj)
-      return handleCORS(NextResponse.json(statusObj))
+    if (path === 'farmer/profile/1') {
+      return NextResponse.json({
+        name: 'Rajesh Kumar',
+        location: 'Punjab',
+        balance: '₹45,000',
+        avatar: '/api/placeholder/64/64'
+      }, { headers })
     }
 
-    // Status endpoints - GET /api/status
-    if (route === '/status' && method === 'GET') {
-      const statusChecks = await db.collection('status_checks')
-        .find({})
-        .limit(1000)
-        .toArray()
-
-      // Remove MongoDB's _id field from response
-      const cleanedStatusChecks = statusChecks.map(({ _id, ...rest }) => rest)
-      
-      return handleCORS(NextResponse.json(cleanedStatusChecks))
+    if (path === 'farmer/orders/1') {
+      return NextResponse.json(mockOrders.filter(order => order.farmerId === '1'), { headers })
     }
 
-    // Route not found
-    return handleCORS(NextResponse.json(
-      { error: `Route ${route} not found` }, 
-      { status: 404 }
-    ))
+    if (path === 'market/prices') {
+      return NextResponse.json(mockPrices, { headers })
+    }
 
+    if (path === 'farmer/next-action/1') {
+      return NextResponse.json({
+        action: 'Your rice harvest is ready for grading',
+        description: 'Schedule a quality inspection for your 300kg rice batch to get the best market price.',
+        buttonText: 'Schedule Grading'
+      }, { headers })
+    }
+
+    if (path === 'ai/bargain') {
+      return NextResponse.json({
+        farmchainPrice: 3200,
+        localMandiPrice: 2800,
+        recommendation: 'FarmChain offers ₹400 more per quintal than local mandi. Accept this offer for 14% better returns.',
+        confidence: 95
+      }, { headers })
+    }
+
+    if (path === 'buyer/metrics') {
+      return NextResponse.json({
+        totalOrders: 156,
+        pendingShipments: 23,
+        totalSpend: '₹2,45,000',
+        activeSuppliers: 45
+      }, { headers })
+    }
+
+    if (path === 'buyer/recent-orders') {
+      return NextResponse.json([
+        { id: '1', crop: 'Wheat', quantity: '1000kg', status: 'Delivered', supplier: 'Rajesh Kumar', date: '2024-01-15' },
+        { id: '2', crop: 'Rice', quantity: '500kg', status: 'In Transit', supplier: 'Sunita Devi', date: '2024-01-14' },
+        { id: '3', crop: 'Maize', quantity: '750kg', status: 'Processing', supplier: 'Ram Singh', date: '2024-01-13' }
+      ], { headers })
+    }
+
+    return NextResponse.json({ error: 'Endpoint not found' }, { status: 404, headers })
   } catch (error) {
-    console.error('API Error:', error)
-    return handleCORS(NextResponse.json(
-      { error: "Internal server error" }, 
-      { status: 500 }
-    ))
+    return NextResponse.json({ error: error.message }, { status: 500, headers })
   }
 }
 
-// Export all HTTP methods
-export const GET = handleRoute
-export const POST = handleRoute
-export const PUT = handleRoute
-export const DELETE = handleRoute
-export const PATCH = handleRoute
+export async function POST(request, { params }) {
+  const headers = handleCORS(request)
+  const path = params.path?.join('/') || ''
+
+  try {
+    const body = await request.json()
+
+    if (path === 'auth/farmer/signup') {
+      return NextResponse.json({
+        success: true,
+        message: 'Registration request received. A field officer will contact you within 24 hours.',
+        userId: '1'
+      }, { headers })
+    }
+
+    if (path === 'auth/buyer/signup') {
+      return NextResponse.json({
+        success: true,
+        message: 'Account created successfully. Welcome to FarmChain!',
+        userId: '1'
+      }, { headers })
+    }
+
+    if (path === 'auth/farmer/login') {
+      return NextResponse.json({
+        success: true,
+        user: { id: '1', name: 'Rajesh Kumar', type: 'farmer' },
+        token: 'mock-token-farmer'
+      }, { headers })
+    }
+
+    if (path === 'auth/buyer/login') {
+      return NextResponse.json({
+        success: true,
+        user: { id: '1', name: 'AgriCorp Ltd', type: 'buyer' },
+        token: 'mock-token-buyer'
+      }, { headers })
+    }
+
+    if (path === 'voice/command') {
+      const { command } = body
+      let response = "I didn't understand that command. Try saying 'check my balance' or 'show my orders'."
+      
+      if (command.toLowerCase().includes('balance')) {
+        response = "Your current balance is 45,000 rupees."
+      } else if (command.toLowerCase().includes('order')) {
+        response = "You have 2 active orders. One wheat order pending grading and one rice order awaiting payment."
+      } else if (command.toLowerCase().includes('price')) {
+        response = "Current wheat price is 2,050 rupees per quintal, up 5% from yesterday."
+      }
+
+      return NextResponse.json({ response }, { headers })
+    }
+
+    return NextResponse.json({ error: 'Endpoint not found' }, { status: 404, headers })
+  } catch (error) {
+    return NextResponse.json({ error: error.message }, { status: 500, headers })
+  }
+}
+
+export async function OPTIONS(request) {
+  const headers = handleCORS(request)
+  return new NextResponse(null, { status: 200, headers })
+}
