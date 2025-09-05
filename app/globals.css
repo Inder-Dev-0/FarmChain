@@ -45,3 +45,144 @@
     background-color: var(--fresh-white);
   }
 }
+
+/* Creative Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes bounce-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { 
+    box-shadow: 0 0 5px rgba(55, 90, 10, 0.5);
+    transform: scale(1);
+  }
+  50% { 
+    box-shadow: 0 0 20px rgba(55, 90, 10, 0.8);
+    transform: scale(1.02);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.float-animation {
+  animation: float 3s ease-in-out infinite;
+}
+
+.bounce-slow {
+  animation: bounce-slow 2s ease-in-out infinite;
+}
+
+.pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.slide-up {
+  animation: slide-up 0.6s ease-out forwards;
+}
+
+/* Visual Cards */
+.visual-card {
+  @apply relative overflow-hidden rounded-xl bg-white shadow-lg border-2 border-transparent;
+  transition: all 0.3s ease;
+}
+
+.visual-card:hover {
+  @apply border-farmchain-green shadow-2xl;
+  transform: translateY(-5px);
+}
+
+/* Icon buttons */
+.icon-button {
+  @apply relative p-4 rounded-full transition-all duration-300 ease-in-out;
+  background: linear-gradient(135deg, var(--farmchain-green), #4a7c0a);
+}
+
+.icon-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 8px 25px rgba(55, 90, 10, 0.3);
+}
+
+/* Visual indicators */
+.visual-indicator {
+  position: relative;
+  overflow: hidden;
+}
+
+.visual-indicator::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transition: left 0.5s;
+}
+
+.visual-indicator:hover::before {
+  left: 100%;
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  .visual-card {
+    @apply rounded-lg;
+  }
+  
+  .icon-button {
+    @apply p-3;
+  }
+}
+
+/* Crop icons floating animation */
+.crop-float {
+  position: absolute;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.crop-float:nth-child(1) { animation: float 4s ease-in-out infinite; }
+.crop-float:nth-child(2) { animation: float 5s ease-in-out infinite 0.5s; }
+.crop-float:nth-child(3) { animation: float 3.5s ease-in-out infinite 1s; }
+.crop-float:nth-child(4) { animation: float 4.5s ease-in-out infinite 1.5s; }
+
+/* Progress bars */
+.progress-bar {
+  background: linear-gradient(90deg, var(--farmchain-green), var(--harvest-yellow));
+  height: 4px;
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--farmchain-green);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--harvest-yellow);
+}
