@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -29,15 +30,15 @@ export default function HomePage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
 
   const heroImages = [
-    'https://images.unsplash.com/photo-1605000797499-95a51c5269ae',
-    'https://images.unsplash.com/photo-1602867741746-6df80f40b3f6',
-    'https://images.pexels.com/photos/2049001/pexels-photo-2049001.jpeg'
+    '/images/hero/hero1.jpg',
+    '/images/hero/hero2.jpg',
+    '/images/features/feature1.jpg'
   ]
 
   const cropImages = [
-    'https://images.unsplash.com/photo-1590779033100-9f60a05a013d',
-    'https://images.unsplash.com/photo-1519996529931-28324d5a630e',
-    'https://images.unsplash.com/photo-1529313780224-1a12b68bed16'
+    '/images/crops/crop1.jpg',
+    '/images/crops/crop2.jpg',
+    '/images/crops/crop3.jpg'
   ]
 
   useEffect(() => {
@@ -50,10 +51,11 @@ export default function HomePage() {
   const VisualFeature = ({ icon: Icon, title, image, description, color = "bg-farmchain-green" }) => (
     <div className="visual-card group cursor-pointer">
       <div className="relative h-48 overflow-hidden">
-        <img 
-          src={image} 
+        <Image
+          src={image}
           alt={title}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+          fill
+          className="object-cover transition-transform duration-300 group-hover:scale-110"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
         <div className={`absolute top-4 right-4 p-3 ${color} rounded-full shadow-lg`}>
@@ -85,25 +87,25 @@ export default function HomePage() {
       icon: Phone,
       title: "📱 Sign Up",
       description: "Easy registration with mobile number",
-      image: "https://images.pexels.com/photos/2049001/pexels-photo-2049001.jpeg"
+      image: "/images/features/feature1.jpg"
     },
     {
       icon: Sprout,
       title: "🌾 List Crops",
       description: "Show your harvest with photos",
-      image: "https://images.unsplash.com/photo-1529313780224-1a12b68bed16"
+      image: "/images/crops/crop3.jpg"
     },
     {
       icon: Bot,
       title: "🤖 AI Price",
       description: "Get best market rates instantly",
-      image: "https://images.unsplash.com/photo-1590779033100-9f60a05a013d"
+      image: "/images/crops/crop1.jpg"
     },
     {
       icon: CreditCard,
       title: "💰 Get Paid",
       description: "Secure payment in your account",
-      image: "https://images.unsplash.com/photo-1519996529931-28324d5a630e"
+      image: "/images/crops/crop2.jpg"
     }
   ]
 
@@ -256,10 +258,11 @@ export default function HomePage() {
               <div key={index} className="relative">
                 <div className="visual-card text-center p-6">
                   <div className="relative h-32 w-32 mx-auto mb-6 rounded-full overflow-hidden">
-                    <img 
-                      src={step.image} 
+                    <Image
+                      src={step.image}
                       alt={step.title}
-                      className="w-full h-full object-cover"
+                      fill
+                      className="object-cover"
                     />
                     <div className="absolute inset-0 bg-farmchain-green/20 flex items-center justify-center">
                       <div className="text-4xl">{step.title.split(' ')[0]}</div>
@@ -294,42 +297,42 @@ export default function HomePage() {
             <VisualFeature
               icon={Mic}
               title="🎤 Voice Control"
-              image="https://images.pexels.com/photos/2049001/pexels-photo-2049001.jpeg"
+              image="/images/features/feature1.jpg"
               description="बोलकर ऑर्डर करें, पढ़ना-लिखना जरूरी नहीं"
               color="bg-purple-600"
             />
             <VisualFeature
               icon={Bot}
               title="🤖 AI Helper"
-              image="https://images.unsplash.com/photo-1590779033100-9f60a05a013d"
+              image="/images/crops/crop1.jpg"
               description="बेस्ट प्राइस और बारगेनिंग में मदद"
               color="bg-blue-600"
             />
             <VisualFeature
               icon={ShieldCheck}
               title="🛡️ सुरक्षित रिकॉर्ड"
-              image="https://images.unsplash.com/photo-1529313780224-1a12b68bed16"
+              image="/images/crops/crop3.jpg"
               description="आपका डेटा 100% सुरक्षित और प्राइवेट"
               color="bg-green-600"
             />
             <VisualFeature
               icon={CreditCard}
               title="💳 तुरंत पेमेंट"
-              image="https://images.unsplash.com/photo-1519996529931-28324d5a630e"
+              image="/images/crops/crop2.jpg"
               description="फसल बेचते ही पैसा आपके खाते में"
               color="bg-harvest-yellow"
             />
             <VisualFeature
               icon={BarChart3}
               title="📊 मार्केट रेट"
-              image="https://images.pexels.com/photos/2255935/pexels-photo-2255935.jpeg"
+              image="/images/features/feature2.jpg"
               description="लाइव मंडी भाव और प्राइस ट्रेंड"
               color="bg-red-600"
             />
             <VisualFeature
               icon={Award}
               title="🏆 Quality Check"
-              image="https://images.pexels.com/photos/974314/pexels-photo-974314.jpeg"
+              image="/images/features/feature3.jpg"
               description="डिजिटल सर्टिफिकेट और क्वालिटी गारंटी"
               color="bg-orange-600"
             />
@@ -352,7 +355,7 @@ export default function HomePage() {
               {
                 name: "राजेश कुमार जी",
                 location: "पंजाब",
-                image: "https://images.unsplash.com/photo-1605000797499-95a51c5269ae",
+                image: "/images/hero/hero1.jpg",
                 story: "गेहूं में 30% ज्यादा दाम मिला! अब बिचौलिया की जरूरत नहीं।",
                 rating: 5,
                 profit: "₹45,000 extra"
@@ -360,7 +363,7 @@ export default function HomePage() {
               {
                 name: "सुनीता देवी",
                 location: "बिहार", 
-                image: "https://images.unsplash.com/photo-1602867741746-6df80f40b3f6",
+                image: "/images/hero/hero2.jpg",
                 story: "AI ने सही रेट बताया। अब मैं confident हूं।",
                 rating: 5,
                 profit: "₹28,000 extra"
@@ -368,7 +371,7 @@ export default function HomePage() {
               {
                 name: "रामेश यादव",
                 location: "उत्तर प्रदेश",
-                image: "https://images.pexels.com/photos/2049001/pexels-photo-2049001.jpeg", 
+                image: "/images/features/feature1.jpg",
                 story: "Voice से order करता हूं। बहुत आसान है!",
                 rating: 5,
                 profit: "₹35,000 extra"
@@ -376,10 +379,11 @@ export default function HomePage() {
             ].map((farmer, index) => (
               <Card key={index} className="bg-white/10 border-white/20 text-white overflow-hidden hover:scale-105 transition-transform duration-300">
                 <div className="relative h-48">
-                  <img 
-                    src={farmer.image} 
+                  <Image
+                    src={farmer.image}
                     alt={farmer.name}
-                    className="w-full h-full object-cover"
+                    fill
+                    className="object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                   <div className="absolute bottom-4 left-4">

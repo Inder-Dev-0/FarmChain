@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
-import { 
+import { LoadingState, ErrorState } from '@/components/ui/loading-state'
+import { MetricCard } from '@/components/ui/metric-card'
+import {
   Sprout,
   BarChart3,
   Package,
@@ -32,87 +33,80 @@ import {
   Bell,
   Calendar,
   Eye,
-  User
+  User,
+  AlertCircle
 } from 'lucide-react'
+import {
+  mockBuyerMetrics,
+  mockRecentOrders,
+  simulateApiCall,
+  getStatusIcon,
+  getStatusColor
+} from '@/lib/mockData'
 
+/**
+ * BuyerDashboard component - Main dashboard page for buyers in FarmChain application
+ * Displays key metrics, recent orders, price trends, and market intelligence
+ * Features tab-based navigation and mock data simulation for development
+ */
 export default function BuyerDashboard() {
   const router = useRouter()
   const [metrics, setMetrics] = useState(null)
   const [recentOrders, setRecentOrders] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [activeTab, setActiveTab] = useState('dashboard')
 
+  /**
+   * useEffect hook to load dashboard data on component mount
+   * Calls loadDashboardData function when component is initialized
+   */
   useEffect(() => {
     loadDashboardData()
   }, [])
 
+  /**
+   * loadDashboardData - Asynchronous function to fetch and set mock dashboard data
+   * Simulates API calls using Promise.all for parallel data fetching
+   * Handles loading states and errors appropriately
+   */
   const loadDashboardData = async () => {
     try {
-      const [metricsRes, ordersRes] = await Promise.all([
-        fetch('/api/buyer/metrics'),
-        fetch('/api/buyer/recent-orders')
-      ])
-
+      setError(null)
+      // Simulate API calls with mock data using Promise.all for efficiency
       const [metricsData, ordersData] = await Promise.all([
-        metricsRes.json(),
-        ordersRes.json()
+        simulateApiCall(mockBuyerMetrics),
+        simulateApiCall(mockRecentOrders)
       ])
 
       setMetrics(metricsData)
       setRecentOrders(ordersData)
     } catch (error) {
       console.error('Error loading dashboard:', error)
+      setError('Failed to load dashboard data. Please try again.')
     } finally {
       setLoading(false)
     }
   }
 
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'Delivered': return <CheckCircle className="h-5 w-5 text-green-600" />
-      case 'In Transit': return <Truck className="h-5 w-5 text-blue-600" />
-      case 'Processing': return <Clock className="h-5 w-5 text-yellow-600" />
-      default: return <Package className="h-5 w-5 text-gray-600" />
-    }
-  }
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'Delivered': return 'bg-green-100 text-green-800 border-green-200'
-      case 'In Transit': return 'bg-blue-100 text-blue-800 border-blue-200'
-      case 'Processing': return 'bg-yellow-100 text-yellow-800 border-yellow-200'
-      default: return 'bg-gray-100 text-gray-800 border-gray-200'
-    }
-  }
-
+  /**
+   * handleLogout - Clears user authentication data and redirects to home page
+   * Removes farmchain_token and farmchain_user from localStorage
+   * Uses Next.js router for navigation
+   */
   const handleLogout = () => {
     localStorage.removeItem('farmchain_token')
     localStorage.removeItem('farmchain_user')
     router.push('/')
   }
 
-  const MetricCard = ({ icon: Icon, title, value, change, color, bgColor }) => (
-    <Card className={`relative overflow-hidden ${bgColor} border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105`}>
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-gray-600 mb-2">{title}</p>
-            <p className="text-3xl font-bold text-gray-800">{value}</p>
-            {change && (
-              <p className={`text-sm mt-2 flex items-center ${change.startsWith('+') ? 'text-green-600' : 'text-red-600'}`}>
-                <TrendingUp className="h-4 w-4 mr-1" />
-                {change} from last month
-              </p>
-            )}
-          </div>
-          <div className={`p-4 ${color} rounded-full shadow-lg`}>
-            <Icon className="h-8 w-8 text-white" />
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  )
 
+  /**
+   * mockChartData - Static data for price trends visualization
+   * Represents monthly commodity prices for Wheat, Rice, and Maize
+   * Used for bar chart visualization in the dashboard
+   * @type {Array<Object>}
+   */
   const mockChartData = [
     { month: 'Jan', wheat: 45, rice: 32, maize: 18 },
     { month: 'Feb', wheat: 52, rice: 38, maize: 22 },
@@ -122,21 +116,16 @@ export default function BuyerDashboard() {
     { month: 'Jun', wheat: 67, rice: 45, maize: 30 }
   ]
 
+  // Display loading state while data is being fetched
   if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="relative w-24 h-24 mx-auto mb-6">
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full animate-spin"></div>
-            <div className="absolute inset-2 bg-white rounded-full flex items-center justify-center">
-              <BarChart3 className="h-8 w-8 text-blue-600" />
-            </div>
-          </div>
-          <p className="text-xl font-semibold text-gray-700">Loading your analytics...</p>
-        </div>
-      </div>
-    )
+    return <LoadingState message="Loading your analytics..." icon="chart" />
   }
+
+  // Display error state if data fetching fails
+  if (error) {
+    return <ErrorState error={error} onRetry={loadDashboardData} />
+  }
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">

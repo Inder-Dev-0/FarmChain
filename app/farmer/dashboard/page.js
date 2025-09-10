@@ -5,13 +5,13 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { 
-  Sprout, 
-  Mic, 
-  User, 
-  TrendingUp, 
-  TrendingDown, 
-  Package, 
+import {
+  Sprout,
+  Mic,
+  User,
+  TrendingUp,
+  TrendingDown,
+  Package,
   Bot,
   Wallet,
   ArrowRight,
@@ -27,7 +27,23 @@ import {
   PhoneCall,
   MessageCircle
 } from 'lucide-react'
+import { LoadingState, ErrorState } from '@/components/ui/loading-state'
+import {
+  mockFarmerProfile,
+  mockFarmerOrders,
+  mockMarketPrices,
+  mockNextAction,
+  mockAIResponse,
+  simulateApiCall,
+  getStatusIcon,
+  getStatusColor
+} from '@/lib/mockData'
 
+/**
+ * FarmerDashboard component - Main dashboard page for farmers in FarmChain application
+ * Displays farmer profile, market prices, orders, and AI-powered features
+ * Includes voice command functionality and Hindi language support for rural farmers
+ */
 export default function FarmerDashboard() {
   const router = useRouter()
   const [profile, setProfile] = useState(null)
@@ -35,6 +51,7 @@ export default function FarmerDashboard() {
   const [prices, setPrices] = useState({})
   const [nextAction, setNextAction] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [voiceActive, setVoiceActive] = useState(false)
   const [showAIAssistant, setShowAIAssistant] = useState(false)
   const [aiResponse, setAiResponse] = useState(null)
@@ -43,20 +60,20 @@ export default function FarmerDashboard() {
     loadDashboardData()
   }, [])
 
+  /**
+   * loadDashboardData - Asynchronous function to fetch and set mock dashboard data for farmers
+   * Simulates API calls using Promise.all for parallel data fetching
+   * Handles loading states and errors appropriately
+   */
   const loadDashboardData = async () => {
     try {
-      const [profileRes, ordersRes, pricesRes, actionRes] = await Promise.all([
-        fetch('/api/farmer/profile/1'),
-        fetch('/api/farmer/orders/1'),
-        fetch('/api/market/prices'),
-        fetch('/api/farmer/next-action/1')
-      ])
-
+      setError(null)
+      // Simulate API calls with mock data using Promise.all for efficiency
       const [profileData, ordersData, pricesData, actionData] = await Promise.all([
-        profileRes.json(),
-        ordersRes.json(),
-        pricesRes.json(),
-        actionRes.json()
+        simulateApiCall(mockFarmerProfile),
+        simulateApiCall(mockFarmerOrders),
+        simulateApiCall(mockMarketPrices),
+        simulateApiCall(mockNextAction)
       ])
 
       setProfile(profileData)
@@ -65,15 +82,21 @@ export default function FarmerDashboard() {
       setNextAction(actionData)
     } catch (error) {
       console.error('Error loading dashboard:', error)
+      setError('Failed to load dashboard data. Please try again.')
     } finally {
       setLoading(false)
     }
   }
 
+  /**
+   * handleVoiceCommand - Simulates voice command functionality for farmers
+   * Supports Hindi voice commands with text-to-speech responses
+   * Demonstrates potential integration with speech recognition APIs
+   */
   const handleVoiceCommand = async () => {
     setVoiceActive(true)
     
-    setTimeout(async () => {
+    try {
       const mockCommands = [
         'मेरा बैलेंस देखो',
         'गेहूं का भाव क्या है',
@@ -81,80 +104,70 @@ export default function FarmerDashboard() {
       ]
       const randomCommand = mockCommands[Math.floor(Math.random() * mockCommands.length)]
       
-      try {
-        const response = await fetch('/api/voice/command', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ command: randomCommand })
-        })
-        
-        const data = await response.json()
-        
-        // Mock text-to-speech
-        if ('speechSynthesis' in window) {
-          const utterance = new SpeechSynthesisUtterance(data.response)
-          utterance.lang = 'hi-IN'
-          speechSynthesis.speak(utterance)
-        }
-        
-        alert(`🎤 आपने कहा: "${randomCommand}"\n📢 जवाब: ${data.response}`)
-      } catch (error) {
-        console.error('Voice command error:', error)
-      } finally {
-        setVoiceActive(false)
+      // Simulate API call with delay for realistic voice processing
+      await simulateApiCall(null, 1500)
+      
+      // Mock responses based on command in Hindi
+      const mockResponses = {
+        'मेरा बैलेंस देखो': `आपका बैलेंस ₹${mockFarmerProfile.balance} है`,
+        'गेहूं का भाव क्या है': `गेहूं का भाव ₹${mockMarketPrices.wheat.current} प्रति क्विंटल है`,
+        'मेरे ऑर्डर दिखाओ': `आपके ${mockFarmerOrders.length} ऑर्डर हैं`
       }
-    }, 2000)
+      
+      const response = mockResponses[randomCommand] || 'मैं आपकी मदद कर सकता हूं'
+      
+      // Mock text-to-speech using Web Speech API for Hindi responses
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(response)
+        utterance.lang = 'hi-IN'
+        speechSynthesis.speak(utterance)
+      }
+      
+      alert(`🎤 आपने कहा: "${randomCommand}"\n📢 जवाब: ${response}`)
+    } catch (error) {
+      console.error('Voice command error:', error)
+      alert('Voice command failed. Please try again.')
+    } finally {
+      setVoiceActive(false)
+    }
   }
 
+  /**
+   * handleAIAssistant - Simulates AI-powered bargaining assistant feature
+   * Fetches mock AI response data and displays price comparison modal
+   */
   const handleAIAssistant = async () => {
     setShowAIAssistant(true)
     try {
-      const response = await fetch('/api/ai/bargain')
-      const data = await response.json()
+      // Simulate AI bargain API call with mock data
+      const data = await simulateApiCall(mockAIResponse)
       setAiResponse(data)
     } catch (error) {
       console.error('AI Assistant error:', error)
+      alert('Failed to load AI assistant. Please try again.')
     }
   }
 
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'Completed': return <CheckCircle className="h-5 w-5 text-green-600" />
-      case 'Pending Grading': return <Clock className="h-5 w-5 text-yellow-600" />
-      case 'Awaiting Payment': return <AlertCircle className="h-5 w-5 text-blue-600" />
-      default: return <Package className="h-5 w-5 text-gray-600" />
-    }
-  }
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'Completed': return 'bg-green-100 text-green-800 border-green-200'
-      case 'Pending Grading': return 'bg-yellow-100 text-yellow-800 border-yellow-200'
-      case 'Awaiting Payment': return 'bg-blue-100 text-blue-800 border-blue-200'
-      default: return 'bg-gray-100 text-gray-800 border-gray-200'
-    }
-  }
-
+  /**
+   * handleLogout - Clears user authentication data and redirects to home page
+   * Removes farmchain_token and farmchain_user from localStorage
+   * Uses Next.js router for navigation
+   */
   const handleLogout = () => {
     localStorage.removeItem('farmchain_token')
     localStorage.removeItem('farmchain_user')
     router.push('/')
   }
 
+  // Display loading state with Hindi message while data is being fetched
   if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="relative w-24 h-24 mx-auto mb-6">
-            <div className="absolute inset-0 bg-gradient-to-r from-green-400 to-blue-500 rounded-full animate-spin"></div>
-            <div className="absolute inset-2 bg-white rounded-full flex items-center justify-center">
-              <Sprout className="h-8 w-8 text-green-600" />
-            </div>
-          </div>
-          <p className="text-xl font-semibold text-gray-700">आपका डैशबोर्ड लोड हो रहा है...</p>
-        </div>
-      </div>
-    )
+    return <LoadingState message="आपका डैशबोर्ड लोड हो रहा है..." icon="sprout" />
+  }
+
+  // Display error state with Hindi title if data fetching fails
+  if (error) {
+    return <ErrorState error={error} onRetry={loadDashboardData} title="त्रुटि" />
   }
 
   return (
